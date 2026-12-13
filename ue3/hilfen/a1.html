@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de" data-sw="base"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1 · Plane deine Tabelle – Hilfe</title><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b0f,#e8ebf7);--cob:light-dark(#1240e0,#7d97ff);--pale:light-dark(#eef2ff,#141a33);--line:light-dark(#d3daf0,#28325c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#1240e0;color:#fff;padding:18px 18px 20px}
+header p{margin:0;font-size:14px;opacity:.9}
+h1{font-size:24px;line-height:1.2;margin:6px 0 0}
+main{max-width:680px;margin:0 auto;padding:16px 18px 40px}
+.sw{display:flex;gap:8px;margin:4px 0 16px}
+.sw button{flex:1;min-height:46px;border-radius:10px;border:2px solid var(--cob);background:transparent;color:var(--cob);font:700 16px system-ui,sans-serif}
+.sw button[aria-pressed=true]{background:var(--cob);color:#fff}
+[data-sw=base] .access,[data-sw=access] .base{display:none!important}
+details{border:1px solid var(--line);border-radius:12px;margin:12px 0}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;color:var(--cob)}
+details>div{padding:0 16px 12px}
+code,kbd{font:600 .9em ui-monospace,Consolas,monospace;background:var(--pale);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.copyrow{display:none}
+nav{margin-top:28px;font-size:15px}nav a{color:var(--cob)}
+</style></head><body>
+<header><p>IT · Datenbanksysteme I · UE 3 · Hilfe</p><h1>A1 · Plane deine Tabelle</h1></header>
+<main>
+<div class="sw" role="group" aria-label="Programm wählen"><button type="button" data-set="base">LibreOffice Base</button><button type="button" data-set="access">Access</button></div>
+<p>Öffne zuerst <b>Hilfe 1</b>. Wenn du dann noch nicht weiterkommst, öffne <b>Hilfe 2</b>.</p>
+
+<details class="h1"><summary>Hilfe 1 · Tipp</summary><div><p>Frag dich bei jedem Feld: <b>Besteht der Wert aus Buchstaben?</b> Dann ist es Text. <b>Will ich damit rechnen oder „größer/kleiner“ vergleichen?</b> Dann ist es eine Zahl.</p></div></details>
+<details class="h1"><summary>Hilfe 2 · Noch ein Tipp</summary><div><p>Ein Datum besteht aus Tag, Monat und Jahr. Wir kennen nur das Jahr.</p><p>Denk an die zwei „Tschick“-Bücher aus der letzten Stunde: Titel und Autor waren gleich. Welches Feld war bei beiden trotzdem verschieden?</p></div></details>
+
+<nav><a href="index.html">Alle Hilfen dieser Stunde</a></nav>
+</main><script>{const r=document.documentElement;function s(v){r.dataset.sw=v;document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===v));try{localStorage.setItem('db-sw',v)}catch(e){}}
+let v='base';try{v=localStorage.getItem('db-sw')||'base'}catch(e){}s(v);document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)s(b.dataset.set)})}</script></body></html>
