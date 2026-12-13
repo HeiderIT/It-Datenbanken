@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UE 3 – Tabelle anlegen und erste Abfragen</title>
+<meta name="claude:search" content="Interaktives Arbeitsblatt für den IT-Unterricht an der Realschule: Schülerinnen und Schüler legen in LibreOffice Base oder Microsoft Access die Tabelle tblBuch einer Schulbücherei an, geben zehn Bücher ein und erstellen erste Abfragen. Mit Prüfknöpfen, gestuften Hilfen, QR-Codes, Lösungen, Hausaufgabe und Lehrkraft-Teil. Selbstlernmaterial, digitales Arbeitsblatt, Lernpfad Datenbanken.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b0f,#e8ebf7);--mut:light-dark(#4a5068,#a3abc9);--cob:light-dark(#1240e0,#7d97ff);--on:#fff;--pale:light-dark(#eef2ff,#141a33);--line:light-dark(#d3daf0,#28325c);--ok:light-dark(#0a7a3d,#4fd58a);--bad:light-dark(#c0262d,#ff7b80);--warn:light-dark(#fff4d6,#2e2610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(26px,4vw,36px)}h3{font-size:21px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+pre,.scroll{overflow-x:auto}code,kbd{font:600 .92em ui-monospace,Consolas,monospace;background:var(--pale);border:1px solid var(--line);border-radius:5px;padding:0 5px;overflow-wrap:anywhere}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--cob);outline-offset:2px}
+[data-sw=base] .access,[data-sw=access] .base{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13.5px}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--cob);color:var(--on)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;padding-block:34px 40px;align-items:center}
+.top h1{font-size:clamp(32px,5vw,50px);color:#fff}
+.top p{margin:.3em 0;color:#e3e9ff;max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.meta span{background:rgba(255,255,255,.14);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sw button{min-height:48px;padding:0 18px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700}
+.sw button[aria-pressed=true]{background:#fff;color:#1240e0}
+.win{background:#fff;color:#111;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,30,.35);overflow:hidden;font-size:14.5px}
+.win .bar{background:#dfe5f7;padding:8px 12px;display:flex;gap:6px;align-items:center;font-weight:600;color:#333}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c3cbe3;display:inline-block}
+.win .body{display:grid;grid-template-columns:120px 1fr;min-height:230px}
+.win nav{background:#f2f4fb;padding:10px;border-right:1px solid #dde3f3}
+.win nav div{padding:6px 8px;border-radius:6px;margin-bottom:4px}
+.win nav .on{background:#1240e0;color:#fff}
+.win .obj{padding:12px 14px}
+.win .obj div{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px dashed #dde3f3}
+.win .obj b{font-family:ui-monospace,Consolas,monospace}
+.win .obj em{font-style:normal;margin-left:auto;font-size:12.5px;color:#1240e0;font-weight:700}
+.ico{width:22px;height:16px;border:2px solid #1240e0;border-radius:3px;background:repeating-linear-gradient(#fff 0 4px,#c9d4ff 4px 5px)}
+.ico.q{background:#fff;border-radius:50%;width:18px;height:18px}
+.prog{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.prog .wrap{display:flex;gap:14px;align-items:center;padding-block:8px}
+.prog nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+.prog nav a{flex:none;padding:8px 11px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px}
+.prog nav a:hover{background:var(--pale)}
+.pbar{width:150px;flex:none}
+.pbar div{height:8px;border-radius:9px;background:var(--pale);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--cob);transition:width .3s}
+.pbar small{font-size:13px;color:var(--mut);font-weight:600}
+@media(max-width:820px){.top .wrap{grid-template-columns:1fr}.pbar{width:96px}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div>
+   <p style="font-weight:600;color:#fff">IT · Datenbanksysteme I · Unterrichtseinheit 3</p>
+   <h1>Deine eigene Bücherei-Datenbank</h1>
+   <p>Heute baust du die Datenbank der Schulbücherei selbst: Du legst die Tabelle <b>tblBuch</b> an, gibst die 10 Bücher ein und stellst deine ersten Abfragen.</p>
+   <div class="meta"><span>ca. 30 Minuten</span><span>Einzelarbeit am PC</span><span>Hilfen und Lösungen bei jeder Aufgabe</span></div>
+   <p style="font-weight:700;color:#fff;margin-top:14px">Mit welchem Programm arbeitest du?</p>
+   <div class="sw" role="group" aria-label="Programm wählen">
+    <button type="button" data-set="base" aria-pressed="true">LibreOffice Base</button>
+    <button type="button" data-set="access" aria-pressed="false">Microsoft Access</button>
+   </div>
+  </div>
+  <div class="win" aria-label="So sieht deine Datenbank am Ende aus">
+   <div class="bar"><i></i><i></i><i></i>&nbsp; Buecherei_Vorname<span class="base">.odb</span><span class="access">.accdb</span></div>
+   <div class="body">
+    <nav><div class="on">Tabellen</div><div>Abfragen</div><div>Formulare</div><div>Berichte</div></nav>
+    <div class="obj">
+     <div><span class="ico"></span><b>tblBuch</b><em>Teil A + B</em></div>
+     <div><span class="ico q"></span><b>qryTitelliste</b><em>Teil C1</em></div>
+     <div><span class="ico q"></span><b>qryFantasy</b><em>Teil C2</em></div>
+     <div><span class="ico q"></span><b>qryVor1980</b><em>Experten</em></div>
+     <p style="margin:10px 4px 0;color:#555;font-size:13px">Ziel: Am Ende der Stunde sieht deine Datenbank so aus.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<div class="prog">
+ <div class="wrap">
+  <nav aria-label="Abschnitte">
+   <a href="#start">Start</a><a href="#teil-a">A · Tabelle</a><a href="#teil-b">B · Daten</a><a href="#teil-c">C · Abfragen</a><a href="#check">Check</a><a href="#hausaufgabe">Hausaufgabe</a><a href="#lehrkraft">Lehrkraft</a>
+  </nav>
+  <div class="pbar"><div><i id="pfill"></i></div><small id="ptext">0 von 0 erledigt</small></div>
+ </div>
+</div>
+
+<style>
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--pale)}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 22px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.how div{border-top:4px solid var(--cob);padding-top:10px}
+.how b{display:block;font-family:"Space Grotesk",sans-serif;font-size:19px}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:26px}
+.route div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.route div b{display:block}.route small{color:var(--mut)}
+.route .bar2{height:6px;border-radius:6px;background:var(--cob);margin-top:8px}
+@media(max-width:760px){.how{grid-template-columns:1fr 1fr}.route{grid-template-columns:1fr}}
+</style>
+<section id="start" class="alt">
+ <div class="wrap">
+  <h2>So arbeitest du heute</h2>
+  <p class="lead">Du arbeitest allein und in deinem Tempo. Die Lehrkraft begleitet dich, erklärt aber nichts vorab. Alles, was du brauchst, steht auf dieser Seite.</p>
+  <div class="how">
+   <div><b>1 · Ausprobieren</b>Lies die Aufgabe und probiere es im Programm aus.</div>
+   <div><b>2 · Prüfen</b>Trage dein Ergebnis ein und klicke auf „Prüfen“.</div>
+   <div><b>3 · Hilfe holen</b>Erst Hilfe 1, dann Hilfe 2, dann deinen Nachbarn fragen.</div>
+   <div><b>4 · Abhaken</b>Nach dem Prüfen kannst du die Lösung ansehen. Hake die Aufgabe ab.</div>
+  </div>
+  <div class="route" aria-label="Zeitplan">
+   <div><b>Start</b><small>2 Min.</small><div class="bar2" style="width:20%"></div></div>
+   <div><b>A · Tabelle planen und anlegen</b><small>8 Min.</small><div class="bar2" style="width:80%"></div></div>
+   <div><b>B · Daten eingeben</b><small>8 Min.</small><div class="bar2" style="width:80%"></div></div>
+   <div><b>C · Erste Abfragen</b><small>10 Min.</small><div class="bar2" style="width:100%"></div></div>
+   <div><b>Check</b><small>2 Min.</small><div class="bar2" style="width:20%"></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.task{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:22px;margin:0 0 22px}
+.task header{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:6px}
+.task header h3{margin:0;flex:1 1 260px}
+.tag{font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--pale);color:var(--cob)}
+.tag.x{background:var(--cob);color:#fff}
+.steps{margin:10px 0 14px;padding-left:1.3em}
+.steps li{margin:6px 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
+.quiz{border:2px dashed var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.quiz>p:first-child{margin-top:0;font-weight:700}
+.quiz select,.quiz input[type=text]{min-height:44px;border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink);width:100%}
+.quiz .ok{border-color:var(--ok)!important;background:light-dark(#e8f7ee,#0d2a1a)}
+.quiz .bad{border-color:var(--bad)!important;background:light-dark(#fdecec,#2e1214)}
+.mc{display:grid;gap:6px;margin:8px 0 12px}
+.mc label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}
+.mc input{width:20px;height:20px;margin-top:2px;flex:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{min-height:44px;padding:0 18px;border-radius:9px;border:0;background:var(--cob);color:#fff;font-weight:700}
+.btn.g{background:transparent;color:var(--cob);border:2px solid var(--cob)}
+.fb{font-weight:700;margin:10px 0 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.help{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;margin-top:12px}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--bg)}
+summary{cursor:pointer;padding:11px 14px;font-weight:700;min-height:44px;list-style-position:inside}
+details>div{padding:0 16px 12px}
+details.h1 summary{color:var(--cob)}
+details.sol{border:2px solid var(--ok)}details.sol summary{color:var(--ok)}
+details.sol[hidden]{display:none}
+.lock{font-size:14px;color:var(--mut);margin:6px 2px}
+.qrbox{text-align:center;font-size:12.5px;color:var(--mut);width:118px}
+.qrbox .qr{background:#fff;padding:6px;border-radius:8px;border:1px solid var(--line);display:inline-block;min-height:20px}
+.qrbox img,.qrbox canvas{display:block;width:96px;height:96px}
+.done{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:700;padding:10px 12px;border-radius:10px;background:var(--pale);cursor:pointer}
+.done input{width:22px;height:22px}
+.merke{border-left:5px solid var(--cob);background:var(--pale);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.warn{background:var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0}
+.key{display:inline-block;width:16px;height:16px;vertical-align:-3px;border-radius:50%;background:#e8b400;box-shadow:inset 0 0 0 4px #fff3}
+@media(max-width:600px){.help{grid-template-columns:1fr}.qrbox{display:none}.row{grid-template-columns:1fr}}
+</style>
+
+<section id="teil-a">
+ <div class="wrap">
+  <h2>Teil A · Die Tabelle planen und anlegen</h2>
+  <p class="lead">Bevor du etwas eingibst, braucht die Datenbank einen Bauplan: Wie heißen die Felder, welche Art von Daten steht darin, und woran erkennt man jeden Datensatz eindeutig?</p>
+
+  <article class="task" data-task="a1">
+   <header><h3>A1 · Plane deine Tabelle</h3><span class="tag">3 Min.</span><span class="tag">ohne PC</span></header>
+   <p>Für jedes Feld legst du einen <b>Felddatentyp</b> fest. Er bestimmt, welche Werte erlaubt sind. Wähle für jedes Feld den passenden Datentyp.</p>
+   <div class="quiz">
+    <p>Welcher Datentyp passt?</p>
+    <div class="scroll"><table>
+     <thead><tr><th>Feldname</th><th>Beispielwert</th><th>Datentyp</th></tr></thead>
+     <tbody>
+      <tr><td>BuchNr</td><td>1004</td><td><select data-a="Zahl" aria-label="Datentyp BuchNr"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></td></tr>
+      <tr><td>Titel</td><td>Tintenherz</td><td><select data-a="Text" aria-label="Datentyp Titel"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></td></tr>
+      <tr><td>Autor</td><td>Cornelia Funke</td><td><select data-a="Text" aria-label="Datentyp Autor"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></td></tr>
+      <tr><td>Genre</td><td>Fantasy</td><td><select data-a="Text" aria-label="Datentyp Genre"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></td></tr>
+      <tr><td>Erscheinungsjahr</td><td>2003</td><td><select data-a="Zahl" aria-label="Datentyp Erscheinungsjahr"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></td></tr>
+     </tbody>
+    </table></div>
+    <p style="margin-top:16px;font-weight:700">Welches Feld wird der Primärschlüssel?</p>
+    <div class="mc"><label><input type="radio" name="a1pk" value="0">Titel</label><label><input type="radio" name="a1pk" value="1">BuchNr</label><label><input type="radio" name="a1pk" value="0">Autor</label></div>
+    <p style="font-weight:700">Warum?</p>
+    <div class="mc"><label><input type="radio" name="a1why" value="0">Weil es das erste Feld der Tabelle ist.</label><label><input type="radio" name="a1why" value="1">Weil jeder Wert nur ein einziges Mal vorkommt und so jeden Datensatz eindeutig kennzeichnet.</label><label><input type="radio" name="a1why" value="0">Weil man mit Zahlen schneller suchen kann.</label></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <div class="help">
+    <div id="hilfe-a1">
+     <details class="h1"><summary>Hilfe 1 · Tipp</summary><div><p>Frag dich bei jedem Feld: <b>Besteht der Wert aus Buchstaben?</b> Dann ist es Text. <b>Will ich damit rechnen oder „größer/kleiner“ vergleichen?</b> Dann ist es eine Zahl.</p></div></details>
+     <details class="h1"><summary>Hilfe 2 · Noch ein Tipp</summary><div><p>Ein Datum besteht aus Tag, Monat und Jahr. Wir kennen nur das Jahr.</p><p>Denk an die zwei „Tschick“-Bücher aus der letzten Stunde: Titel und Autor waren gleich. Welches Feld war bei beiden trotzdem verschieden?</p></div></details>
+    </div>
+    <div class="qrbox"><div class="qr" data-h="hilfe-a1"></div><br>Hilfe aufs Handy</div>
+   </div>
+   <p class="lock">Die Lösung erscheint, sobald du einmal auf „Prüfen“ geklickt hast.</p>
+   <details class="sol" hidden><summary>Lösung A1</summary><div>
+    <table><tr><th>Feldname</th><th>Datentyp</th><th>Begründung</th></tr>
+     <tr><td>BuchNr <span class="key" title="Primärschlüssel"></span></td><td>Zahl</td><td>eindeutige Nummer, Primärschlüssel</td></tr>
+     <tr><td>Titel</td><td>Text</td><td>Buchstaben</td></tr>
+     <tr><td>Autor</td><td>Text</td><td>Buchstaben</td></tr>
+     <tr><td>Genre</td><td>Text</td><td>Buchstaben</td></tr>
+     <tr><td>Erscheinungsjahr</td><td>Zahl</td><td>nur ein Jahr, kein ganzes Datum; als Zahl kann man vergleichen (z. B. vor 1980)</td></tr></table>
+    <div class="merke"><b>Merke:</b> Der <b>Primärschlüssel</b> ist ein Feld, dessen Wert in jedem Datensatz nur einmal vorkommt. Er kennzeichnet jeden Datensatz eindeutig. Titel oder Autor können doppelt vorkommen, die BuchNr nie.</div>
+   </div></details>
+   <label class="done"><input type="checkbox" data-done="a1">A1 erledigt</label>
+  </article>
+
+  <article class="task" data-task="a2">
+   <header><h3>A2 · Lege eine neue Datenbank an</h3><span class="tag">2 Min.</span><span class="tag">am PC</span></header>
+   <ol class="steps base">
+    <li>Starte <b>LibreOffice</b> und wähle <b>Datei › Neu › Datenbank</b>.</li>
+    <li>Wähle <b>„Eine neue Datenbank erstellen“</b> (eingebettete Datenbank so lassen) › <b>Weiter</b>.</li>
+    <li>Wähle <b>„Nein, die Datenbank soll nicht angemeldet werden“</b>. Lass „Die Datenbank zum Bearbeiten öffnen“ angehakt › <b>Fertigstellen</b>.</li>
+    <li>Speichere die Datei in deinem IT-Ordner unter dem Namen <code>Buecherei_Vorname</code> (dein Vorname, ohne Umlaute).</li>
+   </ol>
+   <ol class="steps access">
+    <li>Starte <b>Access</b> und klicke auf <b>Leere Datenbank</b>.</li>
+    <li>Gib als Dateinamen <code>Buecherei_Vorname</code> ein (dein Vorname, ohne Umlaute).</li>
+    <li>Klicke auf das kleine <b>Ordner-Symbol</b> neben dem Namen und wähle deinen IT-Ordner.</li>
+    <li>Klicke auf <b>Erstellen</b>. Access öffnet sofort eine leere „Tabelle1“. Lass sie offen, du brauchst sie in A3.</li>
+   </ol>
+   <div class="quiz">
+    <p>Welche Dateiendung hat deine Datenbank-Datei?</p>
+    <div class="row"><span>Dateiendung:</span><select data-ab=".odb" data-aa=".accdb" aria-label="Dateiendung"><option value="">wählen …</option><option>.docx</option><option>.odb</option><option>.xlsx</option><option>.accdb</option><option>.ods</option></select></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <div class="help">
+    <div id="hilfe-a2">
+     <details class="h1"><summary>Hilfe 1 · Ich finde den Menüpunkt nicht</summary><div>
+      <p class="base">Im LibreOffice-Startcenter gibt es links den Knopf <b>„Base-Datenbank“</b>. Er führt direkt zum Assistenten.</p>
+      <p class="access">Falls Access schon eine andere Datenbank geöffnet hat: <b>Datei › Neu › Leere Datenbank</b>.</p>
+     </div></details>
+     <details class="h1"><summary>Hilfe 2 · Wo ist meine Datei?</summary><div>
+      <p class="base">Die Dateiendung zeigt der Speichern-Dialog unten beim Dateityp: <b>ODF-Datenbank</b>.</p>
+      <p class="access">Die Dateiendung steht in der Titelleiste von Access oder im Explorer, wenn Dateiendungen eingeblendet sind. Access-Datenbanken heißen <b>Access-Datenbank (*.accdb)</b>.</p>
+     </div></details>
+    </div>
+    <div class="qrbox"><div class="qr" data-h="hilfe-a2"></div><br>Hilfe aufs Handy</div>
+   </div>
+   <p class="lock">Die Lösung erscheint nach dem ersten Prüfen.</p>
+   <details class="sol" hidden><summary>Lösung A2</summary><div><p class="base">LibreOffice Base speichert die ganze Datenbank in <b>einer</b> Datei mit der Endung <b>.odb</b>.</p><p class="access">Access speichert die ganze Datenbank in <b>einer</b> Datei mit der Endung <b>.accdb</b>.</p><p>Tabellen, Abfragen, Formulare und Berichte stecken alle in dieser einen Datei.</p></div></details>
+   <label class="done"><input type="checkbox" data-done="a2">A2 erledigt</label>
+  </article>
+
+  <article class="task" data-task="a3">
+   <header><h3>A3 · Lege die Tabelle tblBuch in der Entwurfsansicht an</h3><span class="tag">3 Min.</span><span class="tag">am PC</span></header>
+   <div class="grid2">
+    <div>
+     <ol class="steps base">
+      <li>Klicke links auf <b>Tabellen</b> und dann auf <b>„Tabelle in der Entwurfsansicht erstellen …“</b>.</li>
+      <li>Trage die fünf Feldnamen aus A1 untereinander ein. Wähle daneben den <b>Feldtyp</b>: Zahl = <code>Integer [INTEGER]</code>, Text = <code>Text [VARCHAR]</code>.</li>
+      <li>Klicke mit der <b>rechten</b> Maustaste auf das graue Kästchen links neben <b>BuchNr</b> › <b>Primärschlüssel</b>. Ein Schlüssel erscheint.</li>
+      <li>Speichere mit <kbd>Strg</kbd>+<kbd>S</kbd> unter dem Namen <code>tblBuch</code> und schließe das Fenster.</li>
+     </ol>
+     <ol class="steps access">
+      <li>Klicke in <b>Tabelle1</b> auf <b>Start › Ansicht › Entwurfsansicht</b>. Gib als Namen <code>tblBuch</code> ein › OK.</li>
+      <li>Das erste Feld heißt „ID“. Ändere den Namen in <b>BuchNr</b> und den Datentyp von <b>AutoWert</b> auf <b>Zahl</b>.</li>
+      <li>Trage darunter die anderen vier Felder ein. Text = <code>Kurzer Text</code>, Zahl = <code>Zahl</code>.</li>
+      <li>Prüfe: Vor BuchNr steht ein <b>Schlüssel</b>. Speichere mit <kbd>Strg</kbd>+<kbd>S</kbd>.</li>
+     </ol>
+    </div>
+    <div class="warn"><b>Achte darauf:</b> Feldnamen genau so schreiben wie in A1, ohne Leerzeichen. Groß- und Kleinschreibung ist egal, Tippfehler stören später bei den Abfragen.</div>
+   </div>
+   <div class="quiz">
+    <p>Was bewirkt der Schlüssel vor BuchNr? Teste es nicht, überlege nur. In Teil B probierst du es aus.</p>
+    <div class="mc"><label><input type="radio" name="a3" value="0">Die BuchNr wird automatisch hochgezählt.</label><label><input type="radio" name="a3" value="1">Jede BuchNr darf in der Tabelle nur einmal vorkommen.</label><label><input type="radio" name="a3" value="0">Die Tabelle ist mit einem Passwort geschützt.</label></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <div class="help">
+    <div id="hilfe-a3">
+     <details class="h1"><summary>Hilfe 1 · Wo stelle ich den Datentyp ein?</summary><div>
+      <p class="base">In der Entwurfsansicht hat jede Zeile drei Spalten: <b>Feldname</b>, <b>Feldtyp</b>, <b>Beschreibung</b>. Klicke in die Spalte Feldtyp, dann öffnet sich eine Liste.</p>
+      <p class="access">In der Entwurfsansicht hat jede Zeile die Spalten <b>Feldname</b>, <b>Felddatentyp</b>, <b>Beschreibung</b>. Klicke in Felddatentyp, dann erscheint rechts ein kleiner Pfeil für die Liste.</p>
+     </div></details>
+     <details class="h1"><summary>Hilfe 2 · Es kommt eine Meldung oder der Schlüssel fehlt</summary><div>
+      <p class="base">Meldung <b>„Kein Primärschlüssel definiert …“</b>: Klicke <b>Nein</b>, dann rechte Maustaste auf das graue Kästchen vor BuchNr › Primärschlüssel und erneut speichern.</p>
+      <p class="access">Der Schlüssel fehlt? Klicke in die Zeile BuchNr und dann oben auf <b>Tabellenentwurf › Primärschlüssel</b>.</p>
+      <p class="access">Warum nicht AutoWert? AutoWert zählt selbst ab 1. Wir wollen die Nummern 1001 bis 1010 aber selbst vergeben.</p>
+     </div></details>
+    </div>
+    <div class="qrbox"><div class="qr" data-h="hilfe-a3"></div><br>Hilfe aufs Handy</div>
+   </div>
+   <p class="lock">Die Lösung erscheint nach dem ersten Prüfen.</p>
+   <details class="sol" hidden><summary>Lösung A3: So sieht deine Entwurfsansicht aus</summary><div>
+    <div class="scroll"><table>
+     <tr><th></th><th>Feldname</th><th>Feldtyp</th></tr>
+     <tr><td><span class="key"></span></td><td>BuchNr</td><td><span class="base">Integer [INTEGER]</span><span class="access">Zahl</span></td></tr>
+     <tr><td></td><td>Titel</td><td><span class="base">Text [VARCHAR]</span><span class="access">Kurzer Text</span></td></tr>
+     <tr><td></td><td>Autor</td><td><span class="base">Text [VARCHAR]</span><span class="access">Kurzer Text</span></td></tr>
+     <tr><td></td><td>Genre</td><td><span class="base">Text [VARCHAR]</span><span class="access">Kurzer Text</span></td></tr>
+     <tr><td></td><td>Erscheinungsjahr</td><td><span class="base">Integer [INTEGER]</span><span class="access">Zahl</span></td></tr>
+    </table></div>
+    <p>Der Primärschlüssel sorgt dafür, dass jede BuchNr nur <b>einmal</b> vorkommen darf. Das Hochzählen macht nur der Datentyp AutoWert, nicht der Schlüssel.</p>
+   </div></details>
+   <label class="done"><input type="checkbox" data-done="a3">A3 erledigt</label>
+  </article>
+ </div>
+</section>
+
+<style>
+.books td:first-child,.books td:last-child{font-variant-numeric:tabular-nums}
+.copyrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+</style>
+<section id="teil-b" class="alt">
+ <div class="wrap">
+  <h2>Teil B · Die Bücher eingeben</h2>
+  <p class="lead">Jetzt füllst du die Tabelle mit Leben. Dabei entdeckst du, wie die Datenbank dich vor falschen Eingaben schützt.</p>
+
+  <article class="task" data-task="b1">
+   <header><h3>B1 · Gib alle 10 Bücher ein</h3><span class="tag">5 Min.</span><span class="tag">am PC</span></header>
+   <div class="grid2">
+    <div>
+     <ol class="steps">
+      <li class="base">Doppelklicke auf <b>tblBuch</b>. Die Tabelle öffnet sich in der Datenblattansicht.</li>
+      <li class="access">Klicke auf <b>Start › Ansicht › Datenblattansicht</b> oder doppelklicke links auf <b>tblBuch</b>.</li>
+      <li>Tippe die Bücher ab. Mit der <kbd>Tab</kbd>-Taste springst du ins nächste Feld.</li>
+      <li>Ein Datensatz wird <b>automatisch gespeichert</b>, sobald du in die nächste Zeile wechselst.</li>
+      <li class="access">Profi-Trick: <kbd>Strg</kbd>+<kbd>'</kbd> übernimmt den Wert aus dem Feld darüber, praktisch beim Genre.</li>
+     </ol>
+    </div>
+    <div class="scroll"><table class="books">
+     <thead><tr><th>BuchNr</th><th>Titel</th><th>Autor</th><th>Genre</th><th>Erscheinungsjahr</th></tr></thead>
+     <tbody id="books"></tbody>
+    </table></div>
+   </div>
+   <div class="quiz">
+    <p>Schau unten in die Leiste deiner Tabelle. Wie viele Datensätze hat tblBuch jetzt?</p>
+    <div class="row"><span>Anzahl Datensätze:</span><input type="text" inputmode="numeric" data-a="10" aria-label="Anzahl Datensätze"></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <div class="help">
+    <div id="hilfe-b1">
+     <details class="h1"><summary>Hilfe 1 · Wo sehe ich die Anzahl?</summary><div>
+      <p class="base">Ganz unten im Tabellenfenster steht <b>„Datensatz 1 von 10“</b>. Die zweite Zahl ist die Anzahl.</p>
+      <p class="access">Ganz unten im Tabellenfenster steht <b>„Datensatz: 1 von 10“</b>. Die zweite Zahl ist die Anzahl.</p>
+     </div></details>
+     <details class="h1"><summary>Hilfe 2 · Mir läuft die Zeit davon (Notfall-Kit)</summary><div>
+      <p>Hol dir zuerst das Okay deiner Lehrkraft. Dann kopiere die Bücherliste mit dem Knopf und füge sie ein:</p>
+      <p class="access">Klicke in deiner Tabelle links auf das Kästchen der leeren Zeile mit dem Sternchen <b>*</b> und drücke <kbd>Strg</kbd>+<kbd>V</kbd>. Access hängt die Datensätze an.</p>
+      <p class="base">Füge die Liste in eine leere <b>LibreOffice-Calc</b>-Tabelle ein (<kbd>Strg</kbd>+<kbd>V</kbd>, Trennzeichen Tabulator). Markiere alles inklusive Überschrift, kopiere es, klicke in Base im Bereich <b>Tabellen</b> auf <b>tblBuch</b> und drücke <kbd>Strg</kbd>+<kbd>V</kbd>. Wähle im Assistenten <b>„Daten anhängen“</b> › Weiter › Fertigstellen.</p>
+      <div class="copyrow"><button class="btn g" type="button" data-copy>Bücherliste kopieren</button><span class="cmsg" aria-live="polite"></span></div>
+     </div></details>
+    </div>
+    <div class="qrbox"><div class="qr" data-h="hilfe-b1"></div><br>Hilfe aufs Handy</div>
+   </div>
+   <p class="lock">Die Lösung erscheint nach dem ersten Prüfen.</p>
+   <details class="sol" hidden><summary>Lösung B1</summary><div><p>Die Tabelle hat <b>10 Datensätze</b> (Zeilen) und <b>5 Datenfelder</b> (Spalten). Zahl falsch? Vergleiche deine Tabelle Zeile für Zeile mit der Liste. Eine leere Zeile mit Sternchen zählt nicht mit.</p></div></details>
+   <label class="done"><input type="checkbox" data-done="b1">B1 erledigt</label>
+  </article>
+
+  <article class="task" data-task="b2">
+   <header><h3>B2 · Entdecke: Was passiert bei falschen Eingaben?</h3><span class="tag">3 Min.</span><span class="tag">am PC</span></header>
+   <p>Probiere beide Versuche in der leeren Zeile unter deinen Büchern aus. Nach jedem Versuch drückst du <kbd>Esc</kbd> (eventuell zweimal), um die Eingabe zu verwerfen.</p>
+   <ol class="steps">
+    <li><b>Versuch 1:</b> Gib als BuchNr <code>1003</code> ein und als Titel irgendetwas. Wechsle in die nächste Zeile.</li>
+    <li><b>Versuch 2:</b> Gib als BuchNr <code>1099</code> ein und als Erscheinungsjahr das Wort <code>neu</code>.</li>
+   </ol>
+   <div class="quiz">
+    <p>Was passiert bei Versuch 1?</p>
+    <div class="mc"><label><input type="radio" name="b2a" value="0">Der Datensatz wird ganz normal gespeichert.</label><label><input type="radio" name="b2a" value="1">Eine Fehlermeldung: Die BuchNr gibt es schon, doppelte Werte sind nicht erlaubt.</label><label><input type="radio" name="b2a" value="0">Das alte Buch 1003 wird überschrieben.</label></div>
+    <p style="font-weight:700">Was passiert bei Versuch 2?</p>
+    <div class="mc"><label><input type="radio" name="b2b" value="1">Eine Fehlermeldung: Das Wort passt nicht zum Datentyp Zahl.</label><label><input type="radio" name="b2b" value="0">Das Wort wird gespeichert, weil jedes Feld alles annimmt.</label><label><input type="radio" name="b2b" value="0">Die Datenbank wandelt „neu“ in das heutige Jahr um.</label></div>
+    <p style="font-weight:700">Welche zwei Schutzmechanismen hast du entdeckt?</p>
+    <div class="mc"><label><input type="radio" name="b2c" value="1">Primärschlüssel und Datentyp</label><label><input type="radio" name="b2c" value="0">Passwort und Formular</label><label><input type="radio" name="b2c" value="0">Abfrage und Bericht</label></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <div class="help">
+    <div id="hilfe-b2">
+     <details class="h1"><summary>Hilfe 1 · Ich bekomme keine Meldung</summary><div><p>Die Meldung kommt erst, wenn die Datenbank speichern will. Wechsle nach der Eingabe mit der Maus oder der Pfeiltaste in eine andere Zeile.</p></div></details>
+     <details class="h1"><summary>Hilfe 2 · Ich komme aus der Meldung nicht mehr raus</summary><div>
+      <p>Klicke die Meldung mit <b>OK</b> weg und drücke dann <kbd>Esc</kbd>, bis die Zeile wieder leer ist.</p>
+      <p class="base">Hat sich der falsche Datensatz doch gespeichert? Rechte Maustaste auf das graue Kästchen links davor › <b>Zeilen löschen</b>.</p>
+      <p class="access">Hat sich der falsche Datensatz doch gespeichert? Markiere die Zeile links und drücke <kbd>Entf</kbd> › Ja.</p>
+     </div></details>
+    </div>
+    <div class="qrbox"><div class="qr" data-h="hilfe-b2"></div><br>Hilfe aufs Handy</div>
+   </div>
+   <p class="lock">Die Lösung erscheint nach dem ersten Prüfen.</p>
+   <details class="sol" hidden><summary>Lösung B2</summary><div>
+    <p><b>Versuch 1:</b> Fehlermeldung. Die BuchNr 1003 gibt es schon. Der <b>Primärschlüssel</b> verhindert doppelte Werte.</p>
+    <p><b>Versuch 2:</b> Fehlermeldung. In ein Feld vom <b>Datentyp Zahl</b> passen keine Buchstaben.</p>
+    <div class="merke"><b>Merke:</b> Primärschlüssel und Datentypen schützen die Datenbank vor falschen und doppelten Daten. So bleibt sie <b>konsistent</b>, also widerspruchsfrei.</div>
+   </div></details>
+   <label class="done"><input type="checkbox" data-done="b2">B2 erledigt</label>
+  </article>
+ </div>
+</section>
+
+<style>
+.qgrid{font-size:14.5px}
+.qgrid th{width:120px;background:var(--pale)}
+.qgrid td{border-left:1px solid var(--line);font-family:ui-monospace,Consolas,monospace}
+.qgrid tr.k td{color:var(--cob);font-weight:700}
+</style>
+<section id="teil-c">
+ <div class="wrap">
+  <h2>Teil C · Deine ersten Abfragen</h2>
+  <p class="lead">Eine Abfrage stellt eine Frage an die Tabelle. Das Ergebnis zeigt nur die passenden Datensätze. Gespeichert bleibt alles weiter in tblBuch.</p>
+  <div class="grid2" style="margin-bottom:22px">
+   <div>
+    <p><b>So ist der Abfrageentwurf aufgebaut.</b> Oben siehst du die Tabelle mit ihren Feldern. Unten ist ein Raster. Jede Spalte im Raster ist ein Feld, das du abfragst.</p>
+    <ul>
+     <li><b>Feld:</b> welches Feld angezeigt wird</li>
+     <li><b>Sortierung:</b> aufsteigend (A→Z, 1→9) oder absteigend</li>
+     <li><b><span class="base">Sichtbar</span><span class="access">Anzeigen</span>:</b> Haken = Spalte wird im Ergebnis gezeigt</li>
+     <li><b>Kriterium:</b> die Bedingung, z. B. nur Fantasy</li>
+    </ul>
+   </div>
+   <div class="scroll"><table class="qgrid" aria-label="Beispiel Abfrageraster">
+    <tr><th>Feld</th><td>Titel</td><td>Autor</td><td>Genre</td></tr>
+    <tr><th>Tabelle</th><td>tblBuch</td><td>tblBuch</td><td>tblBuch</td></tr>
+    <tr><th>Sortierung</th><td>aufsteigend</td><td></td><td></td></tr>
+    <tr><th><span class="base">Sichtbar</span><span class="access">Anzeigen</span></th><td>☑</td><td>☑</td><td>☑</td></tr>
+    <tr class="k"><th>Kriterium</th><td></td><td></td><td>?</td></tr>
+   </table></div>
+  </div>
+
+  <article class="task" data-task="c1">
+   <header><h3>C1 · Abfrage qryTitelliste: alle Titel von A bis Z</h3><span class="tag">4 Min.</span><span class="tag">am PC</span></header>
+   <p><b>Frage an die Datenbank:</b> Zeige von allen Büchern nur Titel und Autor, alphabetisch nach Titel sortiert.</p>
+   <ol class="steps base">
+    <li>Klicke links auf <b>Abfragen</b> › <b>„Abfrage in der Entwurfsansicht erstellen …“</b>.</li>
+    <li>Wähle <b>tblBuch</b> › <b>Hinzufügen</b> › <b>Schließen</b>.</li>
+    <li>Doppelklicke in der Tabelle oben auf <b>Titel</b> und dann auf <b>Autor</b>. Sie erscheinen unten im Raster.</li>
+    <li>Wähle in der Spalte Titel in der Zeile <b>Sortierung</b> den Eintrag <b>aufsteigend</b>.</li>
+    <li>Führe die Abfrage mit <kbd>F5</kbd> aus (oder Knopf <b>Abfrage ausführen</b>).</li>
+    <li>Speichere mit <kbd>Strg</kbd>+<kbd>S</kbd> als <code>qryTitelliste</code>.</li>
+   </ol>
+   <ol class="steps access">
+    <li>Klicke auf <b>Erstellen › Abfrageentwurf</b>.</li>
+    <li>Doppelklicke rechts auf <b>tblBuch</b>, damit die Tabelle oben erscheint. Schließe die Liste.</li>
+    <li>Doppelklicke in der Tabelle oben auf <b>Titel</b> und dann auf <b>Autor</b>. Sie erscheinen unten im Raster.</li>
+    <li>Wähle in der Spalte Titel in der Zeile <b>Sortierung</b> den Eintrag <b>Aufsteigend</b>.</li>
+    <li>Klicke auf <b>Ausführen</b> (das rote Ausrufezeichen).</li>
+    <li>Speichere mit <kbd>Strg</kbd>+<kbd>S</kbd> als <code>qryTitelliste</code>.</li>
+   </ol>
+   <div class="quiz">
+    <p>Lies das Ergebnis ab.</p>
+    <div class="row"><span>Erster Titel:</span><input type="text" data-a="hotzenplotz" aria-label="Erster Titel"></div>
+    <div class="row"><span>Letzter Titel:</span><input type="text" data-a="tschick" aria-label="Letzter Titel"></div>
+    <div class="row"><span>Wie viele Spalten hat das Ergebnis?</span><input type="text" inputmode="numeric" data-a="2" aria-label="Anzahl Spalten"></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <div class="help">
+    <div id="hilfe-c1">
+     <details class="h1"><summary>Hilfe 1 · Die Felder erscheinen nicht im Raster</summary><div><p>Doppelklicke genau auf den <b>Feldnamen</b> im kleinen Tabellenfenster oben. Alternativ ziehst du den Feldnamen mit gedrückter Maustaste in eine leere Spalte des Rasters.</p></div></details>
+     <details class="h1"><summary>Hilfe 2 · Das Ergebnis ist nicht sortiert</summary><div>
+      <p>Die Sortierung muss in der Spalte <b>Titel</b> stehen, nicht bei Autor. Führe die Abfrage danach erneut aus.</p>
+      <p class="base">Du siehst Entwurf und Ergebnis gleichzeitig? Das ist in Base normal: Oben steht das Ergebnis, unten der Entwurf.</p>
+      <p class="access">Zurück zum Entwurf kommst du über <b>Start › Ansicht › Entwurfsansicht</b>.</p>
+     </div></details>
+    </div>
+    <div class="qrbox"><div class="qr" data-h="hilfe-c1"></div><br>Hilfe aufs Handy</div>
+   </div>
+   <p class="lock">Die Lösung erscheint nach dem ersten Prüfen.</p>
+   <details class="sol" hidden><summary>Lösung C1</summary><div>
+    <div class="scroll"><table class="qgrid"><tr><th>Feld</th><td>Titel</td><td>Autor</td></tr><tr><th>Sortierung</th><td>aufsteigend</td><td></td></tr><tr><th><span class="base">Sichtbar</span><span class="access">Anzeigen</span></th><td>☑</td><td>☑</td></tr></table></div>
+    <p>Ergebnis: 10 Datensätze, 2 Spalten. Erster Titel: <b>Der Räuber Hotzenplotz</b>, letzter Titel: <b>Tschick</b>. „Der“ steht vor „Die“, weil e vor i kommt.</p>
+   </div></details>
+   <label class="done"><input type="checkbox" data-done="c1">C1 erledigt</label>
+  </article>
+
+  <article class="task" data-task="c2">
+   <header><h3>C2 · Abfrage qryFantasy: nur Fantasy-Bücher</h3><span class="tag">4 Min.</span><span class="tag">am PC</span></header>
+   <p><b>Frage an die Datenbank:</b> Welche Bücher gehören zum Genre Fantasy? Zeige Titel, Autor und Genre.</p>
+   <ol class="steps">
+    <li>Erstelle eine neue Abfrage im Entwurf (wie in C1) mit den Feldern <b>Titel</b>, <b>Autor</b> und <b>Genre</b>.</li>
+    <li class="base">Schreibe in der Spalte Genre in die Zeile <b>Kriterium</b>: <code>'Fantasy'</code> mit einfachen Hochkommas (Taste <kbd>#</kbd> mit <kbd>Shift</kbd>).</li>
+    <li class="access">Schreibe in der Spalte Genre in die Zeile <b>Kriterien</b>: <code>Fantasy</code>. Access setzt beim Verlassen des Feldes selbst Anführungszeichen.</li>
+    <li>Führe die Abfrage aus und speichere sie als <code>qryFantasy</code>.</li>
+    <li><b>Entdecke:</b> Entferne in der Spalte Genre den Haken bei <span class="base"><b>Sichtbar</b></span><span class="access"><b>Anzeigen</b></span>. Führe die Abfrage noch einmal aus.</li>
+   </ol>
+   <div class="quiz">
+    <p>Lies ab und beobachte.</p>
+    <div class="row"><span>Wie viele Fantasy-Bücher gibt es?</span><input type="text" inputmode="numeric" data-a="4" aria-label="Anzahl Fantasy"></div>
+    <div class="row"><span>Welche Autorin kommt im Ergebnis zweimal vor? (Nachname)</span><input type="text" data-a="funke" aria-label="Autorin"></div>
+    <p style="font-weight:700;margin-top:12px">Was ändert sich ohne den Haken bei Genre?</p>
+    <div class="mc"><label><input type="radio" name="c2" value="0">Es werden wieder alle 10 Bücher angezeigt.</label><label><input type="radio" name="c2" value="1">Die Spalte Genre verschwindet, es bleiben aber dieselben 4 Bücher.</label><label><input type="radio" name="c2" value="0">Die Abfrage zeigt eine Fehlermeldung.</label></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <div class="help">
+    <div id="hilfe-c2">
+     <details class="h1"><summary>Hilfe 1 · Mein Ergebnis ist leer</summary><div><p>Ein leeres Ergebnis heißt: Kein Datensatz passt genau zum Kriterium. Prüfe die <b>Schreibweise</b> in der Tabelle und im Kriterium: „Fantasy“, nicht „Fantasie“. Leerzeichen zählen mit.</p><p>Steht das Kriterium wirklich in der Spalte <b>Genre</b>?</p></div></details>
+     <details class="h1"><summary>Hilfe 2 · Es kommt eine Fehlermeldung</summary><div>
+      <p class="base">Base braucht bei Text <b>einfache Hochkommas</b>: <code>'Fantasy'</code>. Ohne Hochkommas sucht Base nach einem Feld, das „Fantasy“ heißt, und findet keins.</p>
+      <p class="access">Access fragt nach einem „Parameterwert“? Dann steht das Kriterium in eckigen Klammern oder du hast dich beim Feldnamen vertippt. Schreibe nur <code>Fantasy</code> oder <code>"Fantasy"</code>.</p>
+     </div></details>
+    </div>
+    <div class="qrbox"><div class="qr" data-h="hilfe-c2"></div><br>Hilfe aufs Handy</div>
+   </div>
+   <p class="lock">Die Lösung erscheint nach dem ersten Prüfen.</p>
+   <details class="sol" hidden><summary>Lösung C2</summary><div>
+    <div class="scroll"><table class="qgrid"><tr><th>Feld</th><td>Titel</td><td>Autor</td><td>Genre</td></tr><tr><th><span class="base">Sichtbar</span><span class="access">Anzeigen</span></th><td>☑</td><td>☑</td><td>☑ / ☐</td></tr><tr class="k"><th>Kriterium</th><td></td><td></td><td><span class="base">'Fantasy'</span><span class="access">"Fantasy"</span></td></tr></table></div>
+    <p>Ergebnis: <b>4 Bücher</b>: Tintenherz, Harry Potter und der Stein der Weisen, Krabat, Drachenreiter. <b>Cornelia Funke</b> kommt zweimal vor.</p>
+    <p>Ohne Haken verschwindet nur die <b>Spalte</b> Genre. Das Kriterium gilt trotzdem weiter, es bleiben 4 Bücher.</p>
+    <div class="merke"><b>Merke:</b> Das <b>Kriterium</b> filtert die Datensätze (Zeilen). Der Haken bei <span class="base">Sichtbar</span><span class="access">Anzeigen</span> bestimmt nur, welche Felder (Spalten) man sieht.</div>
+   </div></details>
+   <label class="done"><input type="checkbox" data-done="c2">C2 erledigt</label>
+  </article>
+
+  <article class="task" data-task="c3">
+   <header><h3>C3 · Expertenaufgabe: qryVor1980</h3><span class="tag x">★ für Schnelle</span><span class="tag">2 Min.</span></header>
+   <p><b>Frage an die Datenbank:</b> Welche Bücher sind vor 1980 erschienen? Zeige Titel und Erscheinungsjahr, das älteste zuerst. Finde selbst heraus, was ins Kriterium gehört. Speichere als <code>qryVor1980</code>.</p>
+   <div class="quiz">
+    <div class="row"><span>Wie viele Bücher sind vor 1980 erschienen?</span><input type="text" inputmode="numeric" data-a="3" aria-label="Anzahl vor 1980"></div>
+    <div class="row"><span>Welches Buch steht ganz oben?</span><input type="text" data-a="emil" aria-label="Erstes Buch"></div>
+    <div class="row"><span>Was steht bei dir im Kriterium?</span><input type="text" data-a="<1980" aria-label="Kriterium"></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <div class="help">
+    <div id="hilfe-c3">
+     <details class="h1"><summary>Hilfe 1 · Tipp</summary><div><p>Aus dem Mathe-Unterricht kennst du Zeichen für „kleiner als“ und „größer als“. Bei Zahlen brauchst du keine Anführungszeichen.</p></div></details>
+     <details class="h1"><summary>Hilfe 2 · Fast verraten</summary><div><p>Das Kriterium gehört in die Spalte <b>Erscheinungsjahr</b>. Die Sortierung <b>aufsteigend</b> setzt du ebenfalls in dieser Spalte.</p></div></details>
+    </div>
+    <div class="qrbox"><div class="qr" data-h="hilfe-c3"></div><br>Hilfe aufs Handy</div>
+   </div>
+   <p class="lock">Die Lösung erscheint nach dem ersten Prüfen.</p>
+   <details class="sol" hidden><summary>Lösung C3</summary><div>
+    <div class="scroll"><table class="qgrid"><tr><th>Feld</th><td>Titel</td><td>Erscheinungsjahr</td></tr><tr><th>Sortierung</th><td></td><td>aufsteigend</td></tr><tr class="k"><th>Kriterium</th><td></td><td>&lt;1980</td></tr></table></div>
+    <p>Ergebnis: 3 Bücher: Emil und die Detektive (1929), Der Räuber Hotzenplotz (1962), Krabat (1971). „Die Welle“ (1981) fehlt, weil 1981 nicht kleiner als 1980 ist.</p>
+    <p>Noch Zeit? Gib dein Lieblingsbuch als BuchNr <b>1011</b> in tblBuch ein und führe qryTitelliste erneut aus. Wo steht dein Buch?</p>
+   </div></details>
+   <label class="done"><input type="checkbox" data-done="c3">C3 erledigt</label>
+  </article>
+ </div>
+</section>
+
+<section id="check" class="alt">
+ <div class="wrap">
+  <h2>Check · Das hast du heute gelernt</h2>
+  <p class="lead">Beantworte die vier Fragen ohne Hilfe. So siehst du, ob alles sitzt.</p>
+  <article class="task" data-task="ck">
+   <div class="quiz" style="border:0;padding:0;margin:0">
+    <p>1 · Wo sind die Bücher dauerhaft gespeichert?</p>
+    <div class="mc"><label><input type="radio" name="k1" value="0">In der Abfrage qryFantasy</label><label><input type="radio" name="k1" value="1">In der Tabelle tblBuch</label><label><input type="radio" name="k1" value="0">In beiden</label></div>
+    <p style="font-weight:700">2 · Welche Aufgabe hat der Primärschlüssel?</p>
+    <div class="mc"><label><input type="radio" name="k2" value="1">Er kennzeichnet jeden Datensatz eindeutig und verhindert doppelte Werte.</label><label><input type="radio" name="k2" value="0">Er sortiert die Tabelle alphabetisch.</label><label><input type="radio" name="k2" value="0">Er schützt die Datenbank mit einem Passwort.</label></div>
+    <p style="font-weight:700">3 · Knobelfrage: Welcher Datentyp passt für eine Postleitzahl wie 01067 (Dresden)?</p>
+    <div class="mc"><label><input type="radio" name="k3" value="0">Zahl, denn sie besteht aus Ziffern.</label><label><input type="radio" name="k3" value="1">Text, denn als Zahl ginge die führende 0 verloren, und man rechnet nie mit Postleitzahlen.</label><label><input type="radio" name="k3" value="0">Datum</label></div>
+    <p style="font-weight:700">4 · Wofür steht ein Eintrag in der Zeile „Kriterium“?</p>
+    <div class="mc"><label><input type="radio" name="k4" value="0">Er legt fest, welche Spalten zu sehen sind.</label><label><input type="radio" name="k4" value="1">Er legt fest, welche Datensätze im Ergebnis erscheinen.</label><label><input type="radio" name="k4" value="0">Er ändert die Daten in der Tabelle.</label></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <p class="lock">Die Lösung erscheint nach dem ersten Prüfen.</p>
+   <details class="sol" hidden><summary>Lösung Check</summary><div><p>1 Tabelle tblBuch · 2 eindeutig, keine doppelten Werte · 3 Text (führende Null, kein Rechnen) · 4 welche Datensätze erscheinen</p></div></details>
+   <p style="font-weight:700;margin-top:18px">Wie sicher bist du?</p>
+   <div class="mc">
+    <label><input type="checkbox">Ich kann eine Tabelle in der Entwurfsansicht mit Datentypen und Primärschlüssel anlegen.</label>
+    <label><input type="checkbox">Ich kann Datensätze eingeben und weiß, wie die Datenbank vor falschen Eingaben schützt.</label>
+    <label><input type="checkbox">Ich kann eine Abfrage mit Sortierung und Kriterium erstellen.</label>
+   </div>
+   <label class="done"><input type="checkbox" data-done="ck">Check erledigt</label>
+  </article>
+  <div class="merke"><b>Zum Schluss:</b> Schließe die Datenbank und prüfe, ob deine Datei <code>Buecherei_Vorname</code> im IT-Ordner liegt. Du brauchst sie in der nächsten Stunde wieder.</div>
+ </div>
+</section>
+
+<section id="hausaufgabe">
+ <div class="wrap">
+  <h2>Hausaufgabe · Der Klassen-Filmabend</h2>
+  <p class="lead">ca. 10 Minuten, ohne Datenbankprogramm. Du kannst sie hier am PC, Tablet oder Handy lösen. Die Klasse 8b hat abgestimmt, welcher Film beim Filmabend läuft. Die Ergebnisse stehen in der Tabelle <b>tblFilm</b>.</p>
+  <p style="font-size:13.5px;color:var(--mut);margin:-12px 0 12px">Die Stimmenzahlen sind ausgedacht.</p>
+  <div class="scroll" style="margin-bottom:18px"><table>
+   <thead><tr><th>FilmNr</th><th>Titel</th><th>Genre</th><th>Erscheinungsjahr</th><th>Stimmen</th></tr></thead>
+   <tbody id="films"></tbody>
+  </table></div>
+
+  <article class="task" data-task="h1">
+   <header><h3>H1 · Datentypen und Primärschlüssel</h3><span class="tag">3 Min.</span></header>
+   <div class="quiz">
+    <div class="row"><span>FilmNr</span><select data-a="Zahl"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></div>
+    <div class="row"><span>Titel</span><select data-a="Text"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></div>
+    <div class="row"><span>Genre</span><select data-a="Text"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></div>
+    <div class="row"><span>Erscheinungsjahr</span><select data-a="Zahl"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></div>
+    <div class="row"><span>Stimmen</span><select data-a="Zahl"><option value="">wählen …</option><option>Text</option><option>Zahl</option><option>Datum</option><option>Ja/Nein</option></select></div>
+    <div class="row"><span>Primärschlüssel ist das Feld …</span><select data-a="FilmNr"><option value="">wählen …</option><option>FilmNr</option><option>Titel</option><option>Genre</option><option>Stimmen</option></select></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <details class="h1" id="hilfe-h1"><summary>Hilfe</summary><div><p>Mit Stimmen will man rechnen und sortieren. Beim Primärschlüssel fragst du: Welcher Wert kann garantiert nie doppelt vorkommen? Zwei Filme können gleich viele Stimmen haben.</p></div></details>
+   <details class="sol" hidden><summary>Lösung H1</summary><div><p>FilmNr Zahl · Titel Text · Genre Text · Erscheinungsjahr Zahl · Stimmen Zahl · Primärschlüssel: <b>FilmNr</b>, weil sie eindeutig ist.</p></div></details>
+   <label class="done"><input type="checkbox" data-done="h1">H1 erledigt</label>
+  </article>
+
+  <article class="task" data-task="h2">
+   <header><h3>H2 · Sag das Ergebnis voraus</h3><span class="tag">4 Min.</span></header>
+   <p>Lies jeden Abfrageentwurf und überlege, was die Datenbank ausgeben würde.</p>
+   <div class="quiz">
+    <p>a) Feld Genre, Kriterium <code>'Animation'</code>. Wie viele Filme?</p>
+    <input type="text" inputmode="numeric" data-a="3" aria-label="a">
+    <p style="font-weight:700;margin-top:14px">b) Feld Erscheinungsjahr, Sortierung aufsteigend. Welcher Film steht oben?</p>
+    <input type="text" data-a="harry" aria-label="b">
+    <p style="font-weight:700;margin-top:14px">c) Feld Erscheinungsjahr, Kriterium <code>&lt;2014</code>. Wie viele Filme?</p>
+    <input type="text" inputmode="numeric" data-a="4" aria-label="c">
+    <p style="font-weight:700;margin-top:14px">d) Feld Stimmen, Sortierung absteigend. Welcher Film gewinnt den Filmabend?</p>
+    <input type="text" data-a="harry" aria-label="d">
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <details class="h1" id="hilfe-h2"><summary>Hilfe</summary><div><p>Markiere in der Tabelle oben mit dem Finger jede Zeile, die zum Kriterium passt, und zähle. „Kleiner als 2014“ heißt: 2014 selbst gehört <b>nicht</b> dazu. Absteigend heißt: die größte Zahl zuerst.</p></div></details>
+   <details class="sol" hidden><summary>Lösung H2</summary><div><p>a) 3 (Die Eiskönigin, Findet Nemo, Zoomania) · b) Harry Potter und der Stein der Weisen (2001) · c) 4 (Die Eiskönigin 2013, Ostwind 2013, Findet Nemo 2003, Harry Potter 2001). „Rico, Oskar …“ von 2014 zählt nicht. · d) Harry Potter mit 7 Stimmen</p></div></details>
+   <label class="done"><input type="checkbox" data-done="h2">H2 erledigt</label>
+  </article>
+
+  <article class="task" data-task="h3">
+   <header><h3>H3 · Finde den Fehler</h3><span class="tag">3 Min.</span></header>
+   <p>Paul möchte alle Animationsfilme sehen. Seine Abfrage zeigt aber <b>0 Datensätze</b>.</p>
+   <div class="scroll"><table class="qgrid" style="max-width:520px"><tr><th>Feld</th><td>Titel</td><td>Genre</td></tr><tr><th>Sichtbar</th><td>☑</td><td>☑</td></tr><tr class="k"><th>Kriterium</th><td>'Animation'</td><td></td></tr></table></div>
+   <div class="quiz">
+    <p>Was hat Paul falsch gemacht?</p>
+    <div class="mc"><label><input type="radio" name="h3" value="0">Er hat die Tabelle nicht sortiert.</label><label><input type="radio" name="h3" value="1">Das Kriterium steht in der Spalte Titel statt in der Spalte Genre. Kein Film heißt „Animation“.</label><label><input type="radio" name="h3" value="0">Der Haken bei Sichtbar muss bei Genre weg.</label></div>
+    <div class="btns"><button class="btn" data-check>Prüfen</button></div>
+    <p class="fb" aria-live="polite"></p>
+   </div>
+   <details class="sol" hidden><summary>Lösung H3</summary><div><p>Das Kriterium steht in der falschen Spalte. Die Datenbank sucht einen Film mit dem <b>Titel</b> „Animation“ und findet keinen. Richtig: <code>'Animation'</code> in die Spalte <b>Genre</b>.</p></div></details>
+   <label class="done"><input type="checkbox" data-done="h3">H3 erledigt</label>
+  </article>
+ </div>
+</section>
+
+<style>
+#lehrkraft h3{margin-top:26px}
+.plan td:first-child{white-space:nowrap;font-weight:700}
+.next{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.next div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.next b{display:block;font-family:"Space Grotesk",sans-serif}
+.next small{color:var(--mut)}
+.next .now{border:2px solid var(--cob)}
+</style>
+<section id="lehrkraft" class="alt">
+ <div class="wrap">
+  <h2>Für die Lehrkraft</h2>
+  <p class="lead">Die Schülerinnen und Schüler arbeiten vollständig selbstständig. Sie begleiten, beobachten und helfen nur, wenn die Hilfen 1 und 2 und die Nachbarin nicht weiterhelfen.</p>
+  <details open><summary>Einordnung in den LehrplanPLUS</summary><div>
+   <p><b>IT Realschule, Modul 2.3.1 Datenbanksysteme I</b> (Aufbauunterricht, ca. 14 Std.)</p>
+   <ul>
+    <li>Kompetenz: die Struktur eines einfachen Datenbestands modellieren und mit einem Datenbanksystem umsetzen</li>
+    <li>Kompetenz: Abfragen erstellen, um Teilmengen zu ermitteln</li>
+    <li>Inhalte heute: Datentypen, Primärschlüssel, Tabelle und Abfrage, Abfrage mit Kriterium und sortiertem Ergebnis, Vergleichsoperator als Ausblick (C3)</li>
+   </ul>
+  </div></details>
+  <details><summary>Verlaufsplan (30 Minuten)</summary><div class="scroll">
+   <table class="plan">
+    <tr><th>Zeit</th><th>Phase</th><th>Schülertätigkeit</th><th>Lehrkraft</th></tr>
+    <tr><td>0–2</td><td>Start</td><td>Seite öffnen, Programm wählen, Arbeitsweise lesen</td><td>Link bereitstellen, Ordner prüfen</td></tr>
+    <tr><td>2–10</td><td>Teil A</td><td>Tabelle planen (A1), Datenbank anlegen (A2), Entwurfsansicht (A3)</td><td>beobachten; Blick auf Datentyp BuchNr in Access (AutoWert)</td></tr>
+    <tr><td>10–18</td><td>Teil B</td><td>10 Datensätze eingeben, Schutzmechanismen entdecken</td><td>bei Zeitnot Notfall-Kit freigeben</td></tr>
+    <tr><td>18–28</td><td>Teil C</td><td>qryTitelliste, qryFantasy, Schnelle: qryVor1980</td><td>Kriterienschreibweise beobachten</td></tr>
+    <tr><td>28–30</td><td>Check</td><td>4 Fragen, Selbsteinschätzung, Datei sichern</td><td>Hausaufgabe nennen</td></tr>
+   </table>
+  </div></details>
+  <details><summary>Typische Stolpersteine</summary><div><ul>
+   <li><b>Access:</b> Das Feld „ID“ bleibt AutoWert. Dann lässt sich 1001 nicht eintippen. Lösung: Datentyp auf Zahl ändern.</li>
+   <li><b>Base:</b> Kriterium ohne Hochkommas (<code>Fantasy</code> statt <code>'Fantasy'</code>) führt zu einer Fehlermeldung.</li>
+   <li>Tippfehler im Genre („Fantasie“) führen zu weniger Treffern. Das ist ein wertvoller Entdeckungsmoment: Die Datenbank sucht exakt.</li>
+   <li>Kein Primärschlüssel gesetzt: Base fragt beim Speichern nach, Access setzt ihn meist schon automatisch.</li>
+   <li>Datensatz nicht gespeichert, weil die Zeile nicht verlassen wurde: Stiftsymbol am Zeilenanfang.</li>
+  </ul></div></details>
+  <details><summary>Differenzierung</summary><div><ul>
+   <li><b>Schnelle:</b> C3 (Vergleichsoperator), dann Lieblingsbuch 1011 eingeben und qryTitelliste erneut ausführen.</li>
+   <li><b>Langsame:</b> Notfall-Kit in B1 (Daten kopieren und einfügen), damit Teil C noch erreicht wird. C3 entfällt.</li>
+   <li>Alle Aufgaben haben zwei gestufte Hilfen und eine Lösung, die nach dem ersten Prüfen freigeschaltet wird.</li>
+  </ul></div></details>
+  <details><summary>Alle Lösungen auf einen Blick</summary><div><ul>
+   <li><b>A1:</b> BuchNr Zahl (Primärschlüssel, weil eindeutig), Titel/Autor/Genre Text, Erscheinungsjahr Zahl</li>
+   <li><b>A2:</b> Base .odb, Access .accdb</li>
+   <li><b>A3:</b> Primärschlüssel = jede BuchNr nur einmal</li>
+   <li><b>B1:</b> 10 Datensätze</li>
+   <li><b>B2:</b> doppelte BuchNr → Fehlermeldung (Primärschlüssel); „neu“ im Zahlenfeld → Fehlermeldung (Datentyp)</li>
+   <li><b>C1:</b> erster Titel Der Räuber Hotzenplotz, letzter Tschick, 2 Spalten</li>
+   <li><b>C2:</b> 4 Bücher, Cornelia Funke zweimal; ohne Haken verschwindet nur die Spalte</li>
+   <li><b>C3:</b> Kriterium &lt;1980, 3 Bücher, oben Emil und die Detektive</li>
+   <li><b>Check:</b> Tabelle · eindeutig · Text · Datensätze</li>
+   <li><b>Hausaufgabe:</b> H1 FilmNr Zahl/PK, Titel und Genre Text, Jahr und Stimmen Zahl · H2 3 / Harry Potter / 4 / Harry Potter · H3 Kriterium in falscher Spalte</li>
+  </ul></div></details>
+  <details><summary>Vorbereitung</summary><div><ul>
+   <li>Diese Seite über „Teilen“ für die Klasse freigeben und den Link verteilen (Lernplattform, Tafel-QR). Die QR-Codes bei den Hilfen führen direkt zur jeweiligen Hilfe.</li>
+   <li>LibreOffice Base bzw. Access auf den Schülerrechnern startklar; Base braucht eine Java-Laufzeit für die eingebettete HSQLDB-Datenbank.</li>
+   <li>Optional: AB 3 als PDF mit QR-Codes ausdrucken (für Schülerinnen und Schüler ohne zweiten Bildschirm).</li>
+   <li>Die Datei aus dieser Stunde ist Grundlage für UE 4.</li>
+  </ul></div></details>
+
+  <h3>So geht es weiter (Modul Datenbanksysteme I)</h3>
+  <div class="next" id="next"></div>
+ </div>
+</section>
+
+<style>
+footer{padding:28px 0 40px;color:var(--mut);font-size:14px}
+#view{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:20px 0 40px}
+#view[hidden]{display:none}
+#view .wrap{max-width:720px}
+#view details>div{font-size:17.5px}
+</style>
+<footer><div class="wrap">IT · Datenbanksysteme I · UE 3 · Fortschritt wird nur in deinem Browser gespeichert.</div></footer>
+
+<div id="view" hidden>
+ <div class="wrap">
+  <p style="font-weight:700;color:var(--cob)">Bücherei-Datenbank · Hilfe</p>
+  <div class="sw" role="group" aria-label="Programm wählen" style="margin:0 0 14px"></div>
+  <h2 id="vtitle"></h2>
+  <div id="vbody"></div>
+  <div class="btns"><button class="btn" type="button" id="vclose">Zum ganzen Arbeitsblatt</button></div>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const BASE = 'https://heiderit.github.io/it-datenbanken/ue3/hilfen/';
+const books=[[1001,'Rico, Oskar und die Tieferschatten','Andreas Steinhöfel','Kinderkrimi',2008],[1002,'Die Welle','Morton Rhue','Jugendroman',1981],[1003,'Tschick','Wolfgang Herrndorf','Jugendroman',2010],[1004,'Tintenherz','Cornelia Funke','Fantasy',2003],[1005,'Harry Potter und der Stein der Weisen','J. K. Rowling','Fantasy',1997],[1006,'Die Känguru-Chroniken','Marc-Uwe Kling','Humor',2009],[1007,'Der Räuber Hotzenplotz','Otfried Preußler','Kinderbuch',1962],[1008,'Krabat','Otfried Preußler','Fantasy',1971],[1009,'Emil und die Detektive','Erich Kästner','Kinderkrimi',1929],[1010,'Drachenreiter','Cornelia Funke','Fantasy',1997]];
+const films=[[201,'Die Schule der magischen Tiere','Fantasy',2021,6],[202,'Paddington 2','Komödie',2017,3],[203,'Die Eiskönigin','Animation',2013,5],[204,'Rico, Oskar und die Tieferschatten','Kinderkrimi',2014,2],[205,'Ostwind','Abenteuer',2013,4],[206,'Findet Nemo','Animation',2003,1],[207,'Harry Potter und der Stein der Weisen','Fantasy',2001,7],[208,'Zoomania','Animation',2016,2]];
+const next=[['UE 1','Datenbanken sind überall','erledigt'],['UE 2','Aufbau einer Datenbank','erledigt'],['UE 3','Tabelle anlegen, Daten eingeben, erste Abfragen','heute'],['UE 4','Vergleichsoperatoren: Zahlen filtern (<, >, <=, >=, <>)','nächste Stunde'],['UE 5','Platzhalter: Suchen mit * und %','geplant'],['UE 6','UND- und ODER-Bedingungen','geplant'],['UE 7','Formulare für bequeme Eingabe','geplant'],['UE 8','Berichte: Abfrageergebnisse druckfertig','geplant'],['UE 9','Eigenen Datenbestand modellieren: Adressdaten, atomare Felder','geplant'],['UE 10','Schnittstelle: Serienbrief aus der Datenbank','geplant'],['UE 11','Projekt und Lernzielkontrolle','geplant']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('books').innerHTML=books.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
+document.getElementById('films').innerHTML=films.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
+document.getElementById('next').innerHTML=next.map(n=>'<div class="'+(n[2]==='heute'?'now':'')+'"><b>'+esc(n[0])+'</b>'+esc(n[1])+'<br><small>'+esc(n[2])+'</small></div>').join('');
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const root=document.documentElement;
+const vsw=document.querySelector('#view .sw');
+vsw.innerHTML=document.querySelector('.top .sw').innerHTML;
+function setSw(s){root.dataset.sw=s;document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===s));store.set('ue3-sw',s)}
+setSw(store.get('ue3-sw','base'));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)setSw(b.dataset.set)});
+
+const norm=s=>String(s).toLowerCase().replace(/[„“"'´`.,!?]/g,'').replace(/\s+/g,'').trim();
+document.querySelectorAll('[data-check]').forEach(btn=>btn.addEventListener('click',()=>{
+ const q=btn.closest('.quiz'),task=btn.closest('.task');let ok=0,n=0;
+ q.querySelectorAll('select,input[type=text]').forEach(f=>{
+  const sw=root.dataset.sw,exp=(sw==='base'?f.dataset.ab:f.dataset.aa)||f.dataset.a;if(exp===undefined)return;n++;
+  let good;
+  if(f.tagName==='SELECT')good=f.value===exp;
+  else{const v=norm(f.value);good=exp.split('|').some(a=>/^\d+$/.test(a)?v===a:(v.length>0&&v.includes(norm(a))))}
+  f.classList.toggle('ok',good);f.classList.toggle('bad',!good);if(good)ok++;
+ });
+ const groups=[...new Set([...q.querySelectorAll('input[type=radio]')].map(r=>r.name))];
+ groups.forEach(g=>{n++;const sel=q.querySelector('input[name="'+g+'"]:checked');const good=!!sel&&sel.value==='1';
+  q.querySelectorAll('input[name="'+g+'"]').forEach(r=>{const l=r.closest('label');l.classList.remove('ok','bad');if(r.checked)l.classList.add(good?'ok':'bad')});if(good)ok++});
+ const fb=q.querySelector('.fb');
+ if(ok===n){fb.className='fb ok';fb.textContent='Super, alles richtig! ('+ok+' von '+n+')';const d=task.querySelector('[data-done]');if(d&&!d.checked){d.checked=true;d.dispatchEvent(new Event('change'))}}
+ else{fb.className='fb bad';fb.textContent=ok+' von '+n+' richtig. Rote Felder noch einmal prüfen oder Hilfe öffnen.'}
+ const s=task.querySelector('.sol');if(s){s.hidden=false;const l=task.querySelector('.lock');if(l)l.remove()}
+}));
+
+const done=store.get('ue3-done',{});
+const boxes=[...document.querySelectorAll('[data-done]')];
+function prog(){const c=boxes.filter(b=>b.checked).length;document.getElementById('pfill').style.width=(100*c/boxes.length)+'%';document.getElementById('ptext').textContent=c+' von '+boxes.length+' erledigt'}
+boxes.forEach(b=>{b.checked=!!done[b.dataset.done];b.addEventListener('change',()=>{done[b.dataset.done]=b.checked;store.set('ue3-done',done);prog()})});
+prog();
+
+const tsv='BuchNr\tTitel\tAutor\tGenre\tErscheinungsjahr\n'+books.map(r=>r.join('\t')).join('\n');
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{const m=b.parentNode.querySelector('.cmsg');try{await navigator.clipboard.writeText(tsv);m.textContent='Kopiert!'}catch(e){m.textContent='Kopieren nicht möglich. Bitte Liste oben markieren und mit Strg+C kopieren.'}}));
+
+if(BASE&&window.QRCode){document.querySelectorAll('.qr[data-h]').forEach(el=>{try{new QRCode(el,{text:BASE+el.dataset.h.replace('hilfe-','')+'.html',width:96,height:96,correctLevel:QRCode.CorrectLevel.M})}catch(e){}})}
+else document.querySelectorAll('.qrbox').forEach(q=>q.style.display='none');
+
+const view=document.getElementById('view');
+function route(){
+ const h=location.hash.slice(1);const src=h.startsWith('hilfe-')&&document.getElementById(h);
+ if(!src){view.hidden=true;document.body.style.overflow='';return}
+ const task=src.closest('.task');document.getElementById('vtitle').textContent=task?task.querySelector('h3').textContent:'Hilfe';
+ const c=src.cloneNode(true);c.removeAttribute('id');(c.tagName==='DETAILS'?[c]:c.querySelectorAll('details')).forEach(d=>d.open=false);
+ const vb=document.getElementById('vbody');vb.innerHTML='';vb.appendChild(c);view.hidden=false;document.body.style.overflow='hidden';view.scrollTop=0;
+}
+document.getElementById('vclose').addEventListener('click',()=>{const h=location.hash.slice(1);location.hash='teil-a';view.hidden=true;document.body.style.overflow='';const t=document.getElementById(h);if(t)t.scrollIntoView()});
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
